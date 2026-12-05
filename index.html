@@ -308,21 +308,78 @@
       background: var(--sharp);
     }
 
-    /* Sections et listes */
-    .section-title {
-      font-size: 0.75rem;
+    /* En-tête de section (repliable ou fixe) */
+    .section-header {
+      margin: 14px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-header:first-child {
+      margin-top: 2px;
+    }
+
+    .section-toggle {
+      width: 100%;
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      min-height: 42px;
+      color: var(--accent);
+      font-size: 0.76rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--accent);
-      margin: 14px 0 8px;
       font-weight: 700;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s, border-color 0.15s;
     }
 
-    .section-title:first-child {
-      margin-top: 2px;
+    .section-toggle:active, .section-toggle:hover {
+      background: var(--bg-box-hover);
+      border-color: var(--accent);
+    }
+
+    .section-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .chevron {
+      font-size: 0.85rem;
+      transition: transform 0.2s ease;
+      display: inline-block;
+    }
+
+    .section-toggle.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .section-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .section-static-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      padding: 0 2px;
     }
 
     .checklist {
@@ -330,6 +387,10 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+    }
+
+    .checklist.collapsed {
+      display: none;
     }
 
     .checklist li {
@@ -600,11 +661,22 @@
   let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
     discipline: 'paysage',
     checked: {},
-    custom: {}
+    custom: {},
+    collapsed: { base: false, spec: false }
   };
+
+  if (!state.collapsed) {
+    state.collapsed = { base: false, spec: false };
+  }
 
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function toggleSection(sectionKey) {
+    state.collapsed[sectionKey] = !state.collapsed[sectionKey];
+    saveState();
+    render();
   }
 
   function changeDiscipline() {
@@ -662,9 +734,9 @@
     const customItems = state.custom[d] || [];
 
     const sections = [
-      { title: 'Indispensables (Base)', items: BASE_ITEMS, prefix: `${d}_base_` },
-      { title: 'Spécifique à la discipline', items: specificItems, prefix: `${d}_spec_` },
-      { title: 'Mon matériel personnalisé', items: customItems, prefix: `${d}_custom_`, isCustom: true }
+      { key: 'base', title: 'Indispensables (Base)', items: BASE_ITEMS, prefix: `${d}_base_`, collapsible: true },
+      { key: 'spec', title: 'Spécifique à la discipline', items: specificItems, prefix: `${d}_spec_`, collapsible: true },
+      { key: 'custom', title: 'Mon matériel personnalisé', items: customItems, prefix: `${d}_custom_`, isCustom: true, collapsible: false }
     ];
 
     let total = 0;
@@ -674,13 +746,36 @@
       if (sec.items.length === 0) return;
 
       const secDone = sec.items.filter(lbl => !!state.checked[sec.prefix + lbl]).length;
-      const h = document.createElement('div');
-      h.className = 'section-title';
-      h.innerHTML = `<span>${sec.title}</span><span>${secDone}/${sec.items.length}</span>`;
-      container.appendChild(h);
+      const isCollapsed = sec.collapsible ? !!state.collapsed[sec.key] : false;
+
+      const headerDiv = document.createElement('div');
+      headerDiv.className = 'section-header';
+
+      if (sec.collapsible) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'section-toggle' + (isCollapsed ? ' collapsed' : '');
+        btn.setAttribute('aria-expanded', String(!isCollapsed));
+        btn.onclick = () => toggleSection(sec.key);
+        btn.innerHTML = `
+          <span class="section-toggle-left">
+            <span class="chevron">▾</span>
+            <span>${sec.title}</span>
+          </span>
+          <span class="section-meta">${secDone}/${sec.items.length}</span>
+        `;
+        headerDiv.appendChild(btn);
+      } else {
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'section-static-title';
+        titleDiv.innerHTML = `<span>${sec.title}</span><span class="section-meta">${secDone}/${sec.items.length}</span>`;
+        headerDiv.appendChild(titleDiv);
+      }
+
+      container.appendChild(headerDiv);
 
       const ul = document.createElement('ul');
-      ul.className = 'checklist';
+      ul.className = 'checklist' + (isCollapsed ? ' collapsed' : '');
 
       sec.items.forEach((label, idx) => {
         const id = sec.prefix + label;
