@@ -2,17 +2,72 @@
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Check-list Sac Photo - Image 2000</title>
+  <meta name="theme-color" content="#090b0f">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sac Photo">
   <style>
     :root {
-      --bg-card: rgba(24, 26, 32, 0.92);
-      --bg-item: rgba(255, 255, 255, 0.05);
-      --bg-item-hover: rgba(255, 255, 255, 0.1);
+      --bg-page: #0b0d12;
+      --bg-card: #12141a;
+      --bg-bar: #090b0f;
+      --bg-box: rgba(255, 255, 255, 0.05);
+      --bg-box-hover: rgba(255, 255, 255, 0.09);
+      --bg-input: #0e1015;
       --accent: #f59e0b;
       --accent-soft: rgba(245, 158, 11, 0.18);
+      --accent-contrast: #111827;
+      --sharp: #10b981;
+      --sharp-soft: rgba(16, 185, 129, 0.18);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --danger-text: #fca5a5;
       --text-main: #f3f4f6;
       --text-muted: #9ca3af;
       --border: rgba(255, 255, 255, 0.12);
-      --success: #10b981;
+    }
+
+    body.theme-highkey {
+      --bg-page: #f1f5f9;
+      --bg-card: #f8fafc;
+      --bg-bar: #ffffff;
+      --bg-box: #ffffff;
+      --bg-box-hover: #f1f5f9;
+      --bg-input: #f1f5f9;
+      --accent: #0055a5;
+      --accent-soft: rgba(0, 85, 165, 0.12);
+      --accent-contrast: #ffffff;
+      --sharp: #059669;
+      --sharp-soft: rgba(5, 150, 105, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.10);
+      --danger-text: #dc2626;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --border: rgba(15, 23, 42, 0.14);
+    }
+
+    body.theme-night {
+      --bg-page: #040000;
+      --bg-card: #0a0202;
+      --bg-bar: #160303;
+      --bg-box: rgba(220, 38, 38, 0.08);
+      --bg-box-hover: rgba(220, 38, 38, 0.15);
+      --bg-input: #070101;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.22);
+      --accent-contrast: #1a0303;
+      --sharp: #f87171;
+      --sharp-soft: rgba(239, 68, 68, 0.25);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.2);
+      --danger-text: #fca5a5;
+      --text-main: #fca5a5;
+      --text-muted: #b91c1c;
+      --border: rgba(239, 68, 68, 0.28);
     }
 
     * {
@@ -20,91 +75,224 @@
       margin: 0;
       padding: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
-      background: transparent;
+      background: var(--bg-page);
       color: var(--text-main);
-      padding: 4px;
+      min-height: 100dvh;
+      width: 100%;
+      overflow-x: hidden;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
-    .app-container {
+    button, select, input {
+      touch-action: manipulation;
+    }
+
+    .app-shell {
       background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      max-width: 680px;
+      width: 100%;
+      max-width: 560px;
+      min-height: 100dvh;
       margin: 0 auto;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
     }
 
-    .header {
+    @media (min-width: 561px) {
+      body { padding: 14px; }
+      .app-shell {
+        min-height: calc(100dvh - 28px);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.45);
+      }
+    }
+
+    /* Barre supérieure sticky */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 16px;
+      gap: 8px;
+      background: var(--bg-bar);
     }
 
-    h1 {
-      font-size: 1.25rem;
+    .top-bar h1 {
+      font-size: 0.98rem;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
-    .controls {
+    .theme-switch {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
+      align-items: center;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 99px;
+      padding: 2px;
+      gap: 2px;
     }
 
-    select, input[type="text"], button {
-      border-radius: 10px;
+    .t-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 99px;
+      padding: 6px 10px;
+      min-height: 36px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .t-btn.active {
+      background: var(--accent);
+      color: var(--accent-contrast);
+    }
+
+    /* Contenu principal */
+    .main-content {
+      padding: 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    }
+
+    /* Bloc sélection de la check-list */
+    .field {
+      background: var(--bg-box);
       border: 1px solid var(--border);
-      font-size: 0.9rem;
-      padding: 9px 12px;
-      outline: none;
+      border-radius: 13px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .select-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .select-wrapper::after {
+      content: "▼";
+      position: absolute;
+      right: 14px;
+      font-size: 0.72rem;
+      color: var(--accent);
+      pointer-events: none;
     }
 
     select {
-      background: #111318;
+      width: 100%;
+      min-height: 46px;
+      background: var(--bg-input);
       color: var(--text-main);
-      flex: 1;
-      min-width: 210px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 36px 10px 12px;
+      font-size: 16px;
+      font-weight: 600;
+      outline: none;
       cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Carte de progression */
+    .progress-card {
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 13px;
+      margin-bottom: 14px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .progress-card.complete {
+      border-color: var(--sharp);
+      background: var(--sharp-soft);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .progress-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .progress-lbl {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .progress-val {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .progress-card.complete .progress-val {
+      color: var(--sharp);
     }
 
     .btn-reset {
-      background: rgba(239, 68, 68, 0.15);
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.3);
+      background: var(--danger-soft);
+      color: var(--danger-text);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      border-radius: 10px;
+      padding: 7px 11px;
+      min-height: 38px;
+      font-size: 0.76rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: 0.2s;
+      white-space: nowrap;
     }
 
-    .btn-reset:hover {
-      background: rgba(239, 68, 68, 0.28);
-    }
-
-    .progress-wrapper {
-      margin-bottom: 18px;
-    }
-
-    .progress-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+    .btn-reset:active {
+      opacity: 0.8;
     }
 
     .progress-bar {
       height: 8px;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
       border-radius: 99px;
       overflow: hidden;
     }
@@ -116,56 +304,81 @@
       transition: width 0.25s ease, background-color 0.25s ease;
     }
 
-    .progress-fill.complete {
-      background: var(--success);
+    .progress-card.complete .progress-fill {
+      background: var(--sharp);
     }
 
+    /* Sections et listes */
     .section-title {
-      font-size: 0.8rem;
+      font-size: 0.75rem;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       color: var(--accent);
       margin: 14px 0 8px;
-      font-weight: 600;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-title:first-child {
+      margin-top: 2px;
     }
 
     .checklist {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .checklist li {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: var(--bg-item);
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 10px 12px;
+      background: var(--bg-box);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      min-height: 50px;
       cursor: pointer;
-      transition: 0.15s;
+      transition: border-color 0.15s, background 0.15s;
       user-select: none;
+      gap: 10px;
     }
 
-    .checklist li:hover {
-      background: var(--bg-item-hover);
-      border-color: var(--border);
+    .checklist li:active, .checklist li:hover {
+      background: var(--bg-box-hover);
+      border-color: var(--accent);
+    }
+
+    .checklist li.checked {
+      border-color: transparent;
+      opacity: 0.72;
     }
 
     .item-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex: 1;
+      min-width: 0;
     }
 
     input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+      width: 22px;
+      height: 22px;
+      min-width: 22px;
       accent-color: var(--accent);
       cursor: pointer;
+      border-radius: 6px;
+    }
+
+    .item-text {
+      font-size: 0.9rem;
+      line-height: 1.35;
+      color: var(--text-main);
+      word-break: break-word;
     }
 
     .checked .item-text {
@@ -174,268 +387,357 @@
     }
 
     .btn-del {
-      background: transparent;
-      border: none;
-      color: var(--text-muted);
-      font-size: 1rem;
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      border-radius: 9px;
+      color: var(--danger-text);
+      font-size: 0.9rem;
+      font-weight: 700;
       cursor: pointer;
-      padding: 2px 6px;
+      min-width: 38px;
+      min-height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    .btn-del:hover {
-      color: #f87171;
-    }
-
+    /* Ajout d'élément personnalisé */
     .add-box {
-      display: flex;
-      gap: 8px;
-      margin-top: 16px;
+      margin-top: 18px;
       padding-top: 14px;
       border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .add-box input {
+    .add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .add-row input {
       flex: 1;
-      background: #111318;
+      min-width: 0;
+      min-height: 46px;
+      background: var(--bg-input);
       color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .add-row input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .add-row input:focus {
+      border-color: var(--accent);
     }
 
     .btn-add {
+      min-height: 46px;
+      padding: 0 16px;
       background: var(--accent);
-      color: #111827;
-      font-weight: 600;
+      color: var(--accent-contrast);
+      font-size: 0.9rem;
+      font-weight: 700;
       border: none;
+      border-radius: 11px;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .btn-add:hover {
-      filter: brightness(1.08);
+    @media (max-width: 420px) {
+      .theme-switch {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .t-btn {
+        flex: 1;
+      }
+      .add-row {
+        flex-direction: column;
+      }
+      .btn-add {
+        width: 100%;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="app-container">
-    <div class="header">
-      <h1>🎒 Check-list Sac Photo</h1>
+
+<div class="app-shell">
+  <div class="top-bar">
+    <h1>🎒 Check-list Sac Photo</h1>
+    <div class="theme-switch" role="group" aria-label="Thème visuel">
+      <button class="t-btn" id="btnHighKey" onclick="setTheme('highkey')">☀️ Clair</button>
+      <button class="t-btn active" id="btnLowKey" onclick="setTheme('lowkey')">🌑 Sombre</button>
+      <button class="t-btn" id="btnNight" onclick="setTheme('night')">🔴 Nuit</button>
+    </div>
+  </div>
+
+  <div class="main-content">
+    <!-- Sélection de la check-list par menu déroulant -->
+    <div class="field">
+      <label for="disciplineSelect">Choix de la check-list</label>
+      <div class="select-wrapper">
+        <select id="disciplineSelect" onchange="changeDiscipline()">
+          <option value="paysage">🏔️ Paysage & Pose longue</option>
+          <option value="macro">🐞 Macrophotographie</option>
+          <option value="animalier">🦅 Animalier & Affût</option>
+          <option value="nuit">🌌 Nuit & Astrophotographie</option>
+          <option value="portrait">💡 Portrait & Studio</option>
+          <option value="rue">🏙️ Photo de rue & Voyage</option>
+        </select>
+      </div>
     </div>
 
-    <div class="controls">
-      <select id="disciplineSelect" onchange="changeDiscipline()">
-        <option value="paysage">🏔️ Paysage & Pose longue</option>
-        <option value="macro">🐞 Macrophotographie</option>
-        <option value="animalier">🦅 Animalier & Affût</option>
-        <option value="nuit">🌌 Nuit & Astrophotographie</option>
-        <option value="portrait">💡 Portrait & Studio</option>
-        <option value="rue">🏙️ Photo de rue & Voyage</option>
-      </select>
-      <button class="btn-reset" onclick="resetChecks()">Tout décocher</button>
-    </div>
-
-    <div class="progress-wrapper">
-      <div class="progress-header">
-        <span id="progressLabel">0 / 0 éléments prêts</span>
-        <span id="progressPercent">0%</span>
+    <!-- Progression & Réinitialisation -->
+    <div class="progress-card" id="progressCard">
+      <div class="progress-top">
+        <div class="progress-stats">
+          <span class="progress-lbl">Préparation du sac</span>
+          <span class="progress-val" id="progressLabel">0 / 0 prêts (0%)</span>
+        </div>
+        <button class="btn-reset" onclick="resetChecks()">Tout décocher</button>
       </div>
       <div class="progress-bar">
         <div class="progress-fill" id="progressFill"></div>
       </div>
     </div>
 
+    <!-- Liste des éléments -->
     <div id="listContainer"></div>
 
+    <!-- Ajout personnalisé -->
     <div class="add-box">
-      <input type="text" id="customInput" placeholder="Ajouter un élément perso (ex: Flash, Batterie n°2)..." onkeypress="if(event.key==='Enter') addCustomItem()">
-      <button class="btn-add" onclick="addCustomItem()">Ajouter</button>
+      <div class="add-row">
+        <input type="text" id="customInput" placeholder="Ajouter un élément perso (ex: Flash, Batterie n°2)..." onkeypress="if(event.key==='Enter') addCustomItem()">
+        <button class="btn-add" onclick="addCustomItem()">+ Ajouter</button>
+      </div>
     </div>
   </div>
+</div>
 
-  <script>
-    const BASE_ITEMS = [
-      "Boîtier photo (capteur propre, réglages vérifiés)",
-      "Batteries chargées (principale + secours)",
-      "Cartes mémoire formatées dans le boîtier",
-      "Chiffon microfibre & poire soufflante",
-      "Housse pluie / sac plastique de protection"
+<script>
+  // --- GESTION DES THÈMES (Synchronisé avec Boîte à Outils) ---
+  const THEME_KEY = 'image2000_visual_theme';
+  let currentTheme = localStorage.getItem(THEME_KEY) || 'lowkey';
+
+  function setTheme(theme) {
+    currentTheme = theme;
+    localStorage.setItem(THEME_KEY, theme);
+    document.body.classList.remove('theme-highkey', 'theme-night');
+    if (theme === 'highkey') document.body.classList.add('theme-highkey');
+    if (theme === 'night') document.body.classList.add('theme-night');
+
+    document.getElementById('btnHighKey').classList.toggle('active', theme === 'highkey');
+    document.getElementById('btnLowKey').classList.toggle('active', theme === 'lowkey');
+    document.getElementById('btnNight').classList.toggle('active', theme === 'night');
+  }
+
+  // --- DONNÉES DE LA CHECK-LIST ---
+  const BASE_ITEMS = [
+    "Boîtier photo (capteur propre, réglages vérifiés)",
+    "Batteries chargées (principale + secours)",
+    "Cartes mémoire formatées dans le boîtier",
+    "Chiffon microfibre & poire soufflante",
+    "Housse pluie / sac plastique de protection"
+  ];
+
+  const DISCIPLINES = {
+    paysage: [
+      "Objectif grand-angle / transstandard",
+      "Trépied stable + plateau rapide",
+      "Filtres ND (ND8, ND64, ND1000) + porte-filtre",
+      "Filtre polarisant circulaire (CPL)",
+      "Télécommande filaire ou intervalomètre"
+    ],
+    macro: [
+      "Objectif macro (90mm / 100mm / 105mm)",
+      "Flash cobra + diffuseur macro",
+      "Piles rechargeables de secours pour flash",
+      "Rail micrométrique (pour focus stacking)",
+      "Réflecteur pliable + pinces / pince à épiler",
+      "Genouillères ou tapis de sol étanche"
+    ],
+    animalier: [
+      "Téléobjectif (ex: 100-500mm / 150-600mm)",
+      "Multiplicateur de focale (x1.4 / x2)",
+      "Monopode ou trépied avec rotule pendulaire",
+      "Filet de camouflage / tenue discrète",
+      "Jumelles d'observation"
+    ],
+    nuit: [
+      "Objectif grand-angle très lumineux (f/1.4 à f/2.8)",
+      "Trépied lourd + lest",
+      "Lampe frontale avec mode lumière rouge",
+      "Résistance chauffante anti-buée + batterie externe",
+      "Intervalomètre programmable",
+      "Vêtements chauds et gants tactiles"
+    ],
+    portrait: [
+      "Objectifs fixes lumineux (35mm, 50mm, 85mm)",
+      "Flash(s) cobra ou studio + déclencheur radio",
+      "Modeleurs (octobox, parapluie, bol beauté)",
+      "Pieds d'éclairage + sacs de lestage",
+      "Réflecteur 5-en-1",
+      "Charte de gris / ColorChecker"
+    ],
+    rue: [
+      "Boîtier léger + optique compacte (28mm, 35mm ou 50mm)",
+      "Courroie confortable ou dragonne",
+      "Batterie externe USB-C",
+      "Cartes de visite du club / QR code droit à l'image"
+    ]
+  };
+
+  const STORAGE_KEY = 'image2000_sac_photo_v1';
+  let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+    discipline: 'paysage',
+    checked: {},
+    custom: {}
+  };
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function changeDiscipline() {
+    state.discipline = document.getElementById('disciplineSelect').value;
+    saveState();
+    render();
+  }
+
+  function toggleItem(id) {
+    state.checked[id] = !state.checked[id];
+    saveState();
+    render();
+  }
+
+  function addCustomItem() {
+    const input = document.getElementById('customInput');
+    const val = input.value.trim();
+    if (!val) return;
+    const d = state.discipline;
+    if (!state.custom[d]) state.custom[d] = [];
+    if (!state.custom[d].includes(val)) {
+      state.custom[d].push(val);
+    }
+    input.value = '';
+    saveState();
+    render();
+  }
+
+  function deleteCustomItem(index, event) {
+    event.stopPropagation();
+    const d = state.discipline;
+    const removed = state.custom[d].splice(index, 1)[0];
+    delete state.checked[`${d}_custom_${removed}`];
+    saveState();
+    render();
+  }
+
+  function resetChecks() {
+    const d = state.discipline;
+    Object.keys(state.checked).forEach(k => {
+      if (k.startsWith(d + '_')) delete state.checked[k];
+    });
+    saveState();
+    render();
+  }
+
+  function render() {
+    const d = state.discipline;
+    document.getElementById('disciplineSelect').value = d;
+
+    const container = document.getElementById('listContainer');
+    container.innerHTML = '';
+
+    const specificItems = DISCIPLINES[d] || [];
+    const customItems = state.custom[d] || [];
+
+    const sections = [
+      { title: 'Indispensables (Base)', items: BASE_ITEMS, prefix: `${d}_base_` },
+      { title: 'Spécifique à la discipline', items: specificItems, prefix: `${d}_spec_` },
+      { title: 'Mon matériel personnalisé', items: customItems, prefix: `${d}_custom_`, isCustom: true }
     ];
 
-    const DISCIPLINES = {
-      paysage: [
-        "Objectif grand-angle / transstandard",
-        "Trépied stable + plateau rapide",
-        "Filtres ND (ND8, ND64, ND1000) + porte-filtre",
-        "Filtre polarisant circulaire (CPL)",
-        "Télécommande filaire ou intervalomètre"
-      ],
-      macro: [
-        "Objectif macro (90mm / 100mm / 105mm)",
-        "Flash cobra + diffuseur macro",
-        "Piles rechargeables de secours pour flash",
-        "Rail micrométrique (pour focus stacking)",
-        "Réflecteur pliable + pinces / pince à épiler",
-        "Genouillères ou tapis de sol étanche"
-      ],
-      animalier: [
-        "Téléobjectif (ex: 100-500mm / 150-600mm)",
-        "Multiplicateur de focale (x1.4 / x2)",
-        "Monopode ou trépied avec rotule pendulaire",
-        "Filet de camouflage / tenue discrète",
-        "Jumelles d'observation"
-      ],
-      nuit: [
-        "Objectif grand-angle très lumineux (f/1.4 à f/2.8)",
-        "Trépied lourd + lest",
-        "Lampe frontale avec mode lumière rouge",
-        "Résistance chauffante anti-buée + batterie externe",
-        "Intervalomètre programmable",
-        "Vêtements chauds et gants tactiles"
-      ],
-      portrait: [
-        "Objectifs fixes lumineux (35mm, 50mm, 85mm)",
-        "Flash(s) cobra ou studio + déclencheur radio",
-        "Modeleurs (octobox, parapluie, bol beauté)",
-        "Pieds d'éclairage + sacs de lestage",
-        "Réflecteur 5-en-1",
-        "Charte de gris / ColorChecker"
-      ],
-      rue: [
-        "Boîtier léger + optique compacte (28mm, 35mm ou 50mm)",
-        "Courroie confortable ou dragonne",
-        "Batterie externe USB-C",
-        "Cartes de visite du club / QR code droit à l'image"
-      ]
-    };
+    let total = 0;
+    let done = 0;
 
-    const STORAGE_KEY = 'image2000_sac_photo_v1';
-    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
-      discipline: 'paysage',
-      checked: {},
-      custom: {}
-    };
+    sections.forEach(sec => {
+      if (sec.items.length === 0) return;
 
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
+      const secDone = sec.items.filter(lbl => !!state.checked[sec.prefix + lbl]).length;
+      const h = document.createElement('div');
+      h.className = 'section-title';
+      h.innerHTML = `<span>${sec.title}</span><span>${secDone}/${sec.items.length}</span>`;
+      container.appendChild(h);
 
-    function changeDiscipline() {
-      state.discipline = document.getElementById('disciplineSelect').value;
-      saveState();
-      render();
-    }
+      const ul = document.createElement('ul');
+      ul.className = 'checklist';
 
-    function toggleItem(id) {
-      state.checked[id] = !state.checked[id];
-      saveState();
-      render();
-    }
+      sec.items.forEach((label, idx) => {
+        const id = sec.prefix + label;
+        const isChecked = !!state.checked[id];
+        total++;
+        if (isChecked) done++;
 
-    function addCustomItem() {
-      const input = document.getElementById('customInput');
-      const val = input.value.trim();
-      if (!val) return;
-      const d = state.discipline;
-      if (!state.custom[d]) state.custom[d] = [];
-      state.custom[d].push(val);
-      input.value = '';
-      saveState();
-      render();
-    }
+        const li = document.createElement('li');
+        if (isChecked) li.className = 'checked';
+        li.onclick = () => toggleItem(id);
 
-    function deleteCustomItem(index, event) {
-      event.stopPropagation();
-      const d = state.discipline;
-      const removed = state.custom[d].splice(index, 1)[0];
-      delete state.checked[`${d}_custom_${removed}`];
-      saveState();
-      render();
-    }
+        const left = document.createElement('div');
+        left.className = 'item-left';
 
-    function resetChecks() {
-      const d = state.discipline;
-      Object.keys(state.checked).forEach(k => {
-        if (k.startsWith(d + '_')) delete state.checked[k];
-      });
-      saveState();
-      render();
-    }
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = isChecked;
+        cb.onclick = (e) => { e.stopPropagation(); toggleItem(id); };
 
-    function render() {
-      const d = state.discipline;
-      document.getElementById('disciplineSelect').value = d;
-      const container = document.getElementById('listContainer');
-      container.innerHTML = '';
+        const span = document.createElement('span');
+        span.className = 'item-text';
+        span.textContent = label;
 
-      const specificItems = DISCIPLINES[d] || [];
-      const customItems = state.custom[d] || [];
+        left.appendChild(cb);
+        left.appendChild(span);
+        li.appendChild(left);
 
-      const sections = [
-        { title: 'Indispensables (Base)', items: BASE_ITEMS, prefix: `${d}_base_` },
-        { title: 'Spécifique à la discipline', items: specificItems, prefix: `${d}_spec_` },
-        { title: 'Mon matériel personnalisé', items: customItems, prefix: `${d}_custom_`, isCustom: true }
-      ];
+        if (sec.isCustom) {
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'btn-del';
+          del.textContent = '✕';
+          del.setAttribute('aria-label', 'Supprimer');
+          del.onclick = (e) => deleteCustomItem(idx, e);
+          li.appendChild(del);
+        }
 
-      let total = 0;
-      let done = 0;
-
-      sections.forEach(sec => {
-        if (sec.items.length === 0) return;
-        const h = document.createElement('div');
-        h.className = 'section-title';
-        h.textContent = sec.title;
-        container.appendChild(h);
-
-        const ul = document.createElement('ul');
-        ul.className = 'checklist';
-
-        sec.items.forEach((label, idx) => {
-          const id = sec.prefix + label;
-          const isChecked = !!state.checked[id];
-          total++;
-          if (isChecked) done++;
-
-          const li = document.createElement('li');
-          if (isChecked) li.className = 'checked';
-          li.onclick = () => toggleItem(id);
-
-          const left = document.createElement('div');
-          left.className = 'item-left';
-
-          const cb = document.createElement('input');
-          cb.type = 'checkbox';
-          cb.checked = isChecked;
-          cb.onclick = (e) => { e.stopPropagation(); toggleItem(id); };
-
-          const span = document.createElement('span');
-          span.className = 'item-text';
-          span.textContent = label;
-
-          left.appendChild(cb);
-          left.appendChild(span);
-          li.appendChild(left);
-
-          if (sec.isCustom) {
-            const del = document.createElement('button');
-            del.className = 'btn-del';
-            del.innerHTML = '✕';
-            del.title = 'Supprimer';
-            del.onclick = (e) => deleteCustomItem(idx, e);
-            li.appendChild(del);
-          }
-
-          ul.appendChild(li);
-        });
-
-        container.appendChild(ul);
+        ul.appendChild(li);
       });
 
-      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
-      document.getElementById('progressLabel').textContent = `${done} / ${total} éléments prêts`;
-      document.getElementById('progressPercent').textContent = `${pct}%`;
-      const fill = document.getElementById('progressFill');
-      fill.style.width = `${pct}%`;
-      fill.classList.toggle('complete', pct === 100 && total > 0);
-    }
+      container.appendChild(ul);
+    });
 
-    render();
-  </script>
+    const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+    const isComplete = pct === 100 && total > 0;
+
+    document.getElementById('progressLabel').textContent = isComplete
+      ? `✅ Sac complet (${done}/${total} • 100%)`
+      : `${done} / ${total} éléments prêts (${pct}%)`;
+
+    document.getElementById('progressFill').style.width = `${pct}%`;
+    document.getElementById('progressCard').classList.toggle('complete', isComplete);
+  }
+
+  // Initialisation
+  setTheme(currentTheme);
+  render();
+</script>
 </body>
 </html>
