@@ -4,11 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Check-list Sac Photo - Image 2000</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-check-192.png">
+  <link rel="apple-touch-icon" href="./icon-check-192.png">
+  <link rel="manifest" href="./manifest.json">
   <meta name="theme-color" content="#090b0f">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Sac Photo">
+  <meta name="apple-mobile-web-app-title" content="Check list">
   <style>
     :root {
       --bg-page: #0b0d12;
@@ -112,7 +115,6 @@
       }
     }
 
-    /* Barre supérieure sticky */
     .top-bar {
       position: sticky;
       top: 0;
@@ -133,6 +135,26 @@
       display: flex;
       align-items: center;
       gap: 7px;
+    }
+
+    .btn-install {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      background: #0055a5;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 99px;
+      padding: 6px 12px;
+      min-height: 36px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-install.visible {
+      display: inline-flex;
     }
 
     .theme-switch {
@@ -162,7 +184,6 @@
       color: var(--accent-contrast);
     }
 
-    /* Contenu principal */
     .main-content {
       padding: 14px;
       flex: 1;
@@ -171,7 +192,6 @@
       padding-bottom: calc(20px + env(safe-area-inset-bottom));
     }
 
-    /* Bloc sélection de la check-list */
     .field {
       background: var(--bg-box);
       border: 1px solid var(--border);
@@ -226,7 +246,6 @@
       border-color: var(--accent);
     }
 
-    /* Carte de progression */
     .progress-card {
       background: var(--bg-box);
       border: 1px solid var(--border);
@@ -285,10 +304,6 @@
       white-space: nowrap;
     }
 
-    .btn-reset:active {
-      opacity: 0.8;
-    }
-
     .progress-bar {
       height: 8px;
       background: var(--bg-input);
@@ -308,7 +323,6 @@
       background: var(--sharp);
     }
 
-    /* En-tête de section (repliable ou fixe) */
     .section-header {
       margin: 14px 0 8px;
       display: flex;
@@ -339,12 +353,6 @@
       gap: 8px;
       cursor: pointer;
       text-align: left;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    .section-toggle:active, .section-toggle:hover {
-      background: var(--bg-box-hover);
-      border-color: var(--accent);
     }
 
     .section-toggle-left {
@@ -463,7 +471,6 @@
       flex-shrink: 0;
     }
 
-    /* Ajout d'élément personnalisé */
     .add-box {
       margin-top: 18px;
       padding-top: 14px;
@@ -534,6 +541,7 @@
 <div class="app-shell">
   <div class="top-bar">
     <h1>🎒 Check-list Sac Photo</h1>
+    <button type="button" id="installAppBtn" class="btn-install" aria-label="Installer l'application">📲 Installer</button>
     <div class="theme-switch" role="group" aria-label="Thème visuel">
       <button class="t-btn" id="btnHighKey" onclick="setTheme('highkey')">☀️ Clair</button>
       <button class="t-btn active" id="btnLowKey" onclick="setTheme('lowkey')">🌑 Sombre</button>
@@ -542,7 +550,6 @@
   </div>
 
   <div class="main-content">
-    <!-- Sélection de la check-list par menu déroulant -->
     <div class="field">
       <label for="disciplineSelect">Choix de la check-list</label>
       <div class="select-wrapper">
@@ -557,7 +564,6 @@
       </div>
     </div>
 
-    <!-- Progression & Réinitialisation -->
     <div class="progress-card" id="progressCard">
       <div class="progress-top">
         <div class="progress-stats">
@@ -571,10 +577,8 @@
       </div>
     </div>
 
-    <!-- Liste des éléments -->
     <div id="listContainer"></div>
 
-    <!-- Ajout personnalisé -->
     <div class="add-box">
       <div class="add-row">
         <input type="text" id="customInput" placeholder="Ajouter un élément perso (ex: Flash, Batterie n°2)..." onkeypress="if(event.key==='Enter') addCustomItem()">
@@ -585,7 +589,40 @@
 </div>
 
 <script>
-  // --- GESTION DES THÈMES (Synchronisé avec Boîte à Outils) ---
+  // --- ENREGISTREMENT SERVICE WORKER & INSTALLATION PWA ---
+  let deferredInstallPrompt = null;
+  const installAppBtn = document.getElementById('installAppBtn');
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.warn('Erreur SW:', err);
+      });
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installAppBtn) installAppBtn.classList.add('visible');
+  });
+
+  if (installAppBtn) {
+    installAppBtn.addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installAppBtn.classList.remove('visible');
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    if (installAppBtn) installAppBtn.classList.remove('visible');
+  });
+
+  // --- GESTION DES THÈMES ---
   const THEME_KEY = 'image2000_visual_theme';
   let currentTheme = localStorage.getItem(THEME_KEY) || 'lowkey';
 
@@ -830,7 +867,6 @@
     document.getElementById('progressCard').classList.toggle('complete', isComplete);
   }
 
-  // Initialisation
   setTheme(currentTheme);
   render();
 </script>
